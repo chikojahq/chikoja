@@ -46,5 +46,8 @@ test("a wrong country prefix or a missing mobile zero is corrected in what gets 
   assert.deepEqual(tels("9802633418841"), ["+982633418841"]);
   assert.deepEqual(tels("0982136470892"), ["+982136470892"]);
   assert.deepEqual(tels("9033002859"), ["09033002859"]);
+  // "+21 …" is a Tehran number without the 98; as written it dials abroad.
+  assert.deepEqual(tels("+2155728689"), ["+982155728689"]);
+  assert.deepEqual(tels("+5144238608"), ["+985144238608"]);
   for (const ok of ["00982144065532", "02177975900", "+989121234567", "+982144065532"]) assert.deepEqual(tels(ok), [ok]);
 });

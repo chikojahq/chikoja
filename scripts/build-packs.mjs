@@ -7,6 +7,7 @@ import { categories, wheelchairText, phoneList } from "../src/data.mjs";
 
 const { built, cities } = JSON.parse(readFileSync("data/build/cities.json"));
 const out = "dist/packs"; mkdirSync(out, { recursive: true });
+// Changing this CSS changes its hash in public/_headers, or the pack is unstyled online (a test checks).
 const CSS = `:root{--bg:#f6f3ee;--card:#fff;--text:#1f2328;--muted:#5b6168;--accent:#b4532a;--on-accent:#fff;--border:#e4ddd2;--badge-bg:#f3e6dc;--badge-text:#7a3a1c;--btn:#fff;--r:12px}
 @media(prefers-color-scheme:dark){:root{--bg:#16181c;--card:#1f2227;--text:#e8e6e3;--muted:#a3a8af;--accent:#e08a5e;--on-accent:#1f1410;--border:#33373d;--badge-bg:#3a2a22;--badge-text:#f1c9b2;--btn:#272b31}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,"Vazirmatn",Tahoma,sans-serif;font-size:17px;line-height:1.55}
