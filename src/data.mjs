@@ -59,24 +59,22 @@ export function phoneList(raw, area) {
     let tel = text.replace(/[^\d+]/g, "").replace(/^(?:\+980|980?|098)(?=\d{10}$)/, "+98").replace(/^(?=9\d{9}$)/, "0")
       .replace(/^\+(?=(?:21|26|28|31|41|51)\d{8}$)/, "+98");
     // A bare 8-digit number only connects from a landline in the same province; a mobile needs the code.
-    if (area && /^[2-9]\d{7}$/.test(tel)) tel = area + tel;
+    if (area) tel = tel.replace(/^(?:\+98)?(?=[2-9]\d{7}$)/, area);
     if (tel.length >= 3 && !out.has(tel)) out.set(tel, { text, tel });
   }
   return [...out.values()];
 }
 
-// Each province has one landline code. It is read from the numbers already recorded there rather than
-// from a hand-written table, and only used when they clearly agree, so a thin or mixed sample dials as written.
-export function areaCode(raws) {
-  const seen = new Map();
-  let total = 0;
-  for (const raw of raws) for (const { tel } of phoneList(raw)) {
-    const code = tel.match(/^(?:\+98|0)([1-8]\d)\d{8}$/)?.[1];
-    if (code) { seen.set(code, (seen.get(code) || 0) + 1); total++; }
-  }
-  const [code, count] = [...seen].sort((a, b) => b[1] - a[1])[0] ?? [];
-  return total >= 10 && count / total >= 0.9 ? `0${code}` : null;
-}
+// One landline code per province (en.wikipedia "Telephone numbers in Iran", read 2026-12-01).
+// Deriving them from the recorded numbers missed provinces with too few of them.
+const AREA_CODES = new Map(Object.entries({
+  "مازندران": "011", "گیلان": "013", "گلستان": "017", "تهران": "021", "سمنان": "023", "زنجان": "024", "قم": "025", "البرز": "026",
+  "قزوین": "028", "اصفهان": "031", "کرمان": "034", "یزد": "035", "چهارمحال و بختیاری": "038", "آذربایجان شرقی": "041",
+  "آذربایجان غربی": "044", "اردبیل": "045", "خراسان رضوی": "051", "سیستان و بلوچستان": "054", "خراسان جنوبی": "056",
+  "خراسان شمالی": "058", "خوزستان": "061", "لرستان": "066", "فارس": "071", "کهگیلویه و بویر احمد": "074", "هرمزگان": "076",
+  "بوشهر": "077", "همدان": "081", "کرمانشاه": "083", "ایلام": "084", "مرکزی": "086", "کردستان": "087",
+}));
+export const areaCodeOf = province => AREA_CODES.get(String(province ?? "").replace(/^استان /, "")) ?? null;
 
 // Arabic kaf/yeh → Persian, so «شيراز» and «شیراز» are one name.
 export const fold = s => s.normalize("NFC").replace(/[كک]/g, "ک").replace(/[يی]/g, "ی").trim();
