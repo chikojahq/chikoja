@@ -3,9 +3,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { place } from "../src/html.mjs";
-import { phoneList } from "../src/data.mjs";
+import * as data from "../src/data.mjs";
+import { readFileSync } from "node:fs";
+const { phoneList, areaCode } = data;
 
-const render = phone => place({ id: "n1", name: "x", en: null, badges: [], street: null, suburb: null, phone, hours: null, checked: null, lat: 1, lon: 2, wheelchair: null });
+const render = (phone, area) => place({ id: "n1", name: "x", en: null, badges: [], street: null, suburb: null, phone, hours: null, checked: null, lat: 1, lon: 2, wheelchair: null }, { area });
 const dials = phone => [...render(phone).matchAll(/href="tel:([^"]*)"/g)].map(m => m[1]);
 
 test("one call button per number, each dialable", () => {
@@ -50,4 +52,31 @@ test("a wrong country prefix or a missing mobile zero is corrected in what gets 
   assert.deepEqual(tels("+2155728689"), ["+982155728689"]);
   assert.deepEqual(tels("+5144238608"), ["+985144238608"]);
   for (const ok of ["00982144065532", "02177975900", "+989121234567", "+982144065532"]) assert.deepEqual(tels(ok), [ok]);
+});
+
+test("an 8-digit local number is dialled with its province's area code", () => {
+  const tels = (raw, area) => phoneList(raw, area).map(n => n.tel);
+  assert.deepEqual(tels("88511234", "021"), ["02188511234"]);
+  assert.deepEqual(phoneList("88511234", "021")[0].text, "88511234");
+  assert.deepEqual(tels("88511234"), ["88511234"]);
+  for (const other of ["115", "42046", "02188511234", "+982188511234", "09121234567"]) assert.deepEqual(tels(other, "021"), [other]);
+  assert.match(render("88511234", "021"), /href="tel:02188511234"/);
+});
+
+test("an area code is only taken when the province's numbers clearly agree", () => {
+  const n = (code, count) => Array.from({ length: count }, (_, i) => `+98 ${code} ${30000000 + i}`);
+  assert.equal(areaCode(n("51", 20)), "051");
+  assert.equal(areaCode([...n("51", 19), ...n("21", 1)]), "051");
+  assert.equal(areaCode([...n("51", 12), ...n("21", 8)]), null);
+  assert.equal(areaCode(n("51", 9)), null);
+  assert.equal(areaCode(["09121234567", "115", null]), null);
+});
+
+test("built pages dial local numbers with the area code", () => {
+  const { cities } = JSON.parse(readFileSync("data/build/cities.json"));
+  const tehran = cities.find(c => c.en === "tehran");
+  assert.equal(tehran.area, "021");
+  const pack = readFileSync("dist/packs/tehran.html", "utf8");
+  assert.ok(pack.includes('href="tel:021'));
+  assert.doesNotMatch(pack, /href="tel:[2-9]\d{7}"/);
 });
