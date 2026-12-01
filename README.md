@@ -5,7 +5,8 @@ Essential places in every Iranian city, in Persian, working without internet.
 https://chikoja.ir lists, for every Iranian city and town, the places that
 matter in a hard moment: hospitals and emergency rooms, pharmacies (24/7
 first), fuel and CNG, Red Crescent, fire stations, police, drinking water and
-safe open spaces. The national emergency numbers sit on top of every page.
+safe open spaces. Wheelchair access is shown, and can be filtered, where
+OpenStreetMap records it. The national emergency numbers sit on top of every page.
 
 - Persian, light pages, works on any phone.
 - **Offline:** "save this city" keeps a city on the phone, and every city has a

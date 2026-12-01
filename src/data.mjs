@@ -35,6 +35,12 @@ export function placeRecord(e, cat) {
     lat: Math.round(e.lat * 1e5) / 1e5, lon: Math.round(e.lon * 1e5) / 1e5, wheelchair: t.wheelchair || null };
 }
 
+// OSM wheelchair=* → what we say about it. No tag, or a value we do not know,
+// says nothing: silence must never read as "not accessible".
+const WHEELCHAIR = new Map([["yes", "مناسب"], ["designated", "مناسب"], ["limited", "دسترسی محدود"], ["no", "نامناسب"]]);
+export const wheelchairText = v => WHEELCHAIR.has(v) ? `♿ ویلچر (طبق OSM): ${WHEELCHAIR.get(v)}` : null;
+export const wheelchairOk = v => v === "yes" || v === "designated";
+
 // Arabic kaf/yeh → Persian, so «شيراز» and «شیراز» are one name.
 export const fold = s => s.normalize("NFC").replace(/[كک]/g, "ک").replace(/[يی]/g, "ی").trim();
 // Persian slug: fold, drop ZWNJ and punctuation, spaces → "-".

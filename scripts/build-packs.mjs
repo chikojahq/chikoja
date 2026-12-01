@@ -3,7 +3,7 @@
 import { readFileSync, writeFileSync, mkdirSync, readdirSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { esc, fa, jalali, PHONES } from "../src/html.mjs";
-import { categories } from "../src/data.mjs";
+import { categories, wheelchairText } from "../src/data.mjs";
 
 const { built, cities } = JSON.parse(readFileSync("data/build/cities.json"));
 const out = "dist/packs"; mkdirSync(out, { recursive: true });
@@ -29,7 +29,7 @@ ol{list-style:none;padding:0;margin:0}
 .act a.c{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 .e{padding:16px;text-align:center;color:var(--muted);background:var(--card);border:1px dashed var(--border);border-radius:var(--r)}
 footer{font-size:.8rem;color:var(--muted);margin-top:28px;text-align:center}`;
-const pl = p => `<li class="p"><h3>${esc(p.name)}</h3>${p.badges.map(b => `<span class="b">${esc(b)}</span>`).join("")}${p.street || p.suburb ? `<div class="a">${esc([p.suburb, p.street].filter(Boolean).join("، "))}</div>` : ""}${p.hours ? `<div class="a">ساعت کار (OSM): <span dir="ltr">${esc(p.hours)}</span></div>` : ""}<div class="act">${p.phone ? `<a class="c" href="tel:${esc(p.phone.replace(/\s/g, ""))}">تماس <span dir="ltr">${fa(esc(p.phone))}</span></a>` : ""}<a href="geo:${p.lat},${p.lon}">نقشه</a></div></li>`;
+const pl = p => `<li class="p"><h3>${esc(p.name)}</h3>${p.badges.map(b => `<span class="b">${esc(b)}</span>`).join("")}${p.street || p.suburb ? `<div class="a">${esc([p.suburb, p.street].filter(Boolean).join("، "))}</div>` : ""}${p.hours ? `<div class="a">ساعت کار (OSM): <span dir="ltr">${esc(p.hours)}</span></div>` : ""}${wheelchairText(p.wheelchair) ? `<div class="a">${wheelchairText(p.wheelchair)}</div>` : ""}<div class="act">${p.phone ? `<a class="c" href="tel:${esc(p.phone.replace(/\s/g, ""))}">تماس <span dir="ltr">${fa(esc(p.phone))}</span></a>` : ""}<a href="geo:${p.lat},${p.lon}">نقشه</a></div></li>`;
 let maxGz = 0, maxCity = "";
 for (const c of cities) {
   const { places } = JSON.parse(readFileSync(`data/build/city/${c.en}.json`));

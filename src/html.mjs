@@ -1,4 +1,5 @@
 // Page shell and shared pieces for the generated site (design A, owner choice 2026-11-01).
+import { wheelchairText, wheelchairOk } from "./data.mjs";
 export const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 export const fa = s => String(s).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
 export const jalali = iso => iso ? new Intl.DateTimeFormat("fa-IR-u-ca-persian", { dateStyle: "medium" }).format(new Date(iso)) : "نامشخص";
@@ -43,9 +44,10 @@ export function fixMenu(p) {
 }
 export function place(p, { compact = false } = {}) {
   const osmEdit = `https://www.openstreetmap.org/edit?${p.id[0] === "n" ? "node" : p.id[0] === "w" ? "way" : "relation"}=${p.id.slice(1)}`;
-  return `<li class="place" id="${p.id}" data-t="${esc([p.name, p.en, p.suburb, p.street].filter(Boolean).join(" "))}" data-b="${esc(p.badges.join("|"))}"${p.phone ? " data-phone" : ""}><div class="head"><h3>${esc(p.name)}${p.en ? ` <span class="en" dir="ltr">${esc(p.en)}</span>` : ""}</h3>${p.badges.map(b => `<span class="badge">${esc(b)}</span>`).join("")}</div>
+  return `<li class="place" id="${p.id}" data-t="${esc([p.name, p.en, p.suburb, p.street].filter(Boolean).join(" "))}" data-b="${esc(p.badges.join("|"))}"${p.phone ? " data-phone" : ""}${wheelchairOk(p.wheelchair) ? " data-wc" : ""}><div class="head"><h3>${esc(p.name)}${p.en ? ` <span class="en" dir="ltr">${esc(p.en)}</span>` : ""}</h3>${p.badges.map(b => `<span class="badge">${esc(b)}</span>`).join("")}</div>
 ${p.street || p.suburb ? `<p class="addr">${esc([p.suburb, p.street].filter(Boolean).join("، "))}</p>` : ""}
 ${p.hours ? `<p class="hours">ساعت کار (طبق OSM): <span dir="ltr">${esc(p.hours)}</span></p>` : ""}
+${wheelchairText(p.wheelchair) ? `<p class="hours">${wheelchairText(p.wheelchair)}</p>` : ""}
 <div class="actions">${p.phone ? `<a class="btn call" href="tel:${esc(p.phone.replace(/\s/g, ""))}">تماس <span dir="ltr">${fa(esc(p.phone))}</span></a>` : ""}${compact ? "" : mapLinks(p)}</div>
 ${compact ? "" : fixMenu(p)}
 <p class="meta">آخرین بررسی در OSM&rlm;: ${jalali(p.checked)}</p></li>`;

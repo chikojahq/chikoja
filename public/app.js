@@ -47,7 +47,7 @@ if (f) {
     const v = fold(f.value.trim()), on = chips.filter(c => c.getAttribute("aria-pressed") === "true");
     let n = 0;
     for (const li of items) {
-      const ok = (!v || fold(li.dataset.t).includes(v)) && on.every(c => c.dataset.badge ? li.dataset.b.split("|").includes(c.dataset.badge) : li.hasAttribute("data-phone"));
+      const ok = (!v || fold(li.dataset.t).includes(v)) && on.every(c => c.dataset.badge ? li.dataset.b.split("|").includes(c.dataset.badge) : li.hasAttribute(c.hasAttribute("data-wheelchair") ? "data-wc" : "data-phone"));
       li.classList.toggle("hidden", !ok); if (ok) n++;
     }
     document.querySelector("[data-count]").textContent = String(n).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
