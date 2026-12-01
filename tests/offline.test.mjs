@@ -67,3 +67,21 @@ test("a new service worker drops old caches and serves fresh CSS", async () => {
   assert.match(css, /\.theme\{/, "fresh stylesheet, not the stale one");
   await ctx.close();
 });
+
+test("the pack keeps its styling when opened from the site", async () => {
+  const page = await browser.newPage();
+  await page.goto(`${dev.base}/packs/mashhad`);
+  assert.equal(await page.locator(".ph").evaluate(e => getComputedStyle(e).display), "grid");
+  await page.close();
+});
+
+test("a missing address under /packs/ still gets the styled 404 page", async () => {
+  const page = await browser.newPage();
+  const blocked = [];
+  page.on("console", m => { if (/Content Security Policy/.test(m.text())) blocked.push(m.text()); });
+  const res = await page.goto(`${dev.base}/packs/nope`);
+  assert.equal(res.status(), 404);
+  await page.waitForLoadState("load");
+  assert.deepEqual(blocked, []);
+  await page.close();
+});

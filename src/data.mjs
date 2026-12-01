@@ -35,6 +35,34 @@ export function placeRecord(e, cat) {
     lat: Math.round(e.lat * 1e5) / 1e5, lon: Math.round(e.lon * 1e5) / 1e5, wheelchair: t.wheelchair || null };
 }
 
+// OSM wheelchair=* → what we say about it. No tag, or a value we do not know,
+// says nothing: silence must never read as "not accessible".
+const WHEELCHAIR = new Map([["yes", "مناسب"], ["designated", "مناسب"], ["limited", "دسترسی محدود"], ["no", "نامناسب"]]);
+export const wheelchairText = v => WHEELCHAIR.has(v) ? `♿ ویلچر (طبق OSM): ${WHEELCHAIR.get(v)}` : null;
+export const wheelchairOk = v => v === "yes" || v === "designated";
+
+// One OSM phone tag can hold several numbers (";", "," or "،"), invisible
+// direction marks, Arabic or Persian digits, or something that is no number at
+// all. Returns what to show and what to dial for each real number.
+export function phoneList(raw) {
+  const out = new Map();
+  const clean = String(raw ?? "").replace(/[‎‏‪-‮⁦-⁩]/g, "").replace(/[۰-۹٠-٩]/g, d => d.charCodeAt(0) & 0xf);
+  // Two full numbers are sometimes joined with a hyphen instead of ";".
+  for (const part of clean.split(/[;,،]|(?<=\d{8})\s*-\s*(?=\+?\d{8})/)) {
+    let text = part.trim();
+    if (!/^\+?[\d\s().-]+$/.test(text)) continue;
+    // Emergency short codes do not take the country code.
+    text = text.replace(/^\+98\s*(1\d\d)$/, "$1");
+    // "44463050-70" is a range of lines; appending its tail gives a number nobody has.
+    text = text.replace(/(\d{5})(\s*-\s*\d{1,4})+$/, "$1");
+    // Seen in OSM: "+98 076…", "98026…", "098214…" and mobiles without their leading 0.
+    const tel = text.replace(/[^\d+]/g, "").replace(/^(?:\+980|980?|098)(?=\d{10}$)/, "+98").replace(/^(?=9\d{9}$)/, "0")
+      .replace(/^\+(?=(?:21|26|28|31|41|51)\d{8}$)/, "+98");
+    if (tel.length >= 3 && !out.has(tel)) out.set(tel, { text, tel });
+  }
+  return [...out.values()];
+}
+
 // Arabic kaf/yeh → Persian, so «شيراز» and «شیراز» are one name.
 export const fold = s => s.normalize("NFC").replace(/[كک]/g, "ک").replace(/[يی]/g, "ی").trim();
 // Persian slug: fold, drop ZWNJ and punctuation, spaces → "-".

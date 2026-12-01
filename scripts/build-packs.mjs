@@ -3,10 +3,11 @@
 import { readFileSync, writeFileSync, mkdirSync, readdirSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { esc, fa, jalali, PHONES } from "../src/html.mjs";
-import { categories } from "../src/data.mjs";
+import { categories, wheelchairText, phoneList } from "../src/data.mjs";
 
 const { built, cities } = JSON.parse(readFileSync("data/build/cities.json"));
 const out = "dist/packs"; mkdirSync(out, { recursive: true });
+// Changing this CSS changes its hash in public/_headers, or the pack is unstyled online (a test checks).
 const CSS = `:root{--bg:#f6f3ee;--card:#fff;--text:#1f2328;--muted:#5b6168;--accent:#b4532a;--on-accent:#fff;--border:#e4ddd2;--badge-bg:#f3e6dc;--badge-text:#7a3a1c;--btn:#fff;--r:12px}
 @media(prefers-color-scheme:dark){:root{--bg:#16181c;--card:#1f2227;--text:#e8e6e3;--muted:#a3a8af;--accent:#e08a5e;--on-accent:#1f1410;--border:#33373d;--badge-bg:#3a2a22;--badge-text:#f1c9b2;--btn:#272b31}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,"Vazirmatn",Tahoma,sans-serif;font-size:17px;line-height:1.55}
@@ -29,7 +30,7 @@ ol{list-style:none;padding:0;margin:0}
 .act a.c{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 .e{padding:16px;text-align:center;color:var(--muted);background:var(--card);border:1px dashed var(--border);border-radius:var(--r)}
 footer{font-size:.8rem;color:var(--muted);margin-top:28px;text-align:center}`;
-const pl = p => `<li class="p"><h3>${esc(p.name)}</h3>${p.badges.map(b => `<span class="b">${esc(b)}</span>`).join("")}${p.street || p.suburb ? `<div class="a">${esc([p.suburb, p.street].filter(Boolean).join("، "))}</div>` : ""}${p.hours ? `<div class="a">ساعت کار (OSM): <span dir="ltr">${esc(p.hours)}</span></div>` : ""}<div class="act">${p.phone ? `<a class="c" href="tel:${esc(p.phone.replace(/\s/g, ""))}">تماس <span dir="ltr">${fa(esc(p.phone))}</span></a>` : ""}<a href="geo:${p.lat},${p.lon}">نقشه</a></div></li>`;
+const pl = p => `<li class="p"><h3>${esc(p.name)}</h3>${p.badges.map(b => `<span class="b">${esc(b)}</span>`).join("")}${p.street || p.suburb ? `<div class="a">${esc([p.suburb, p.street].filter(Boolean).join("، "))}</div>` : ""}${p.hours ? `<div class="a">ساعت کار (OSM): <span dir="ltr">${esc(p.hours)}</span></div>` : ""}${wheelchairText(p.wheelchair) ? `<div class="a">${wheelchairText(p.wheelchair)}</div>` : ""}<div class="act">${phoneList(p.phone).map(n => `<a class="c" href="tel:${n.tel}">تماس <span dir="ltr">${fa(esc(n.text))}</span></a>`).join("")}<a href="geo:${p.lat},${p.lon}">نقشه</a></div></li>`;
 let maxGz = 0, maxCity = "";
 for (const c of cities) {
   const { places } = JSON.parse(readFileSync(`data/build/city/${c.en}.json`));

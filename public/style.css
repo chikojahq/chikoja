@@ -58,6 +58,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:24px 16px;b
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:-8px 0 16px}
 .chip{font:inherit;font-size:.9rem;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer}
 .chip[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.chips.alone{margin-top:12px}
 .recent{margin-bottom:8px}.recent h2{font-size:1.1rem;color:var(--muted);margin:0 0 8px}
 /* fix menu */
 .fix{margin-top:8px}.fix summary{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:var(--r);border:1px solid var(--border);color:var(--text);font-weight:600;cursor:pointer;list-style:none}
