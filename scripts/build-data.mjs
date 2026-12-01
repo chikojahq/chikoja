@@ -2,7 +2,7 @@
 // Cities are place=city|town with a name; each place goes to the city whose
 // admin boundary contains it, else the nearest city within 15 km / town within 7 km.
 import { readFileSync, writeFileSync, mkdirSync, rmSync } from "node:fs";
-import { categories, categorize, slugify, asciiSlug, fold, pointInRings, distanceKm, placeRecord } from "../src/data.mjs";
+import { categories, categorize, slugify, asciiSlug, fold, pointInRings, distanceKm, placeRecord, areaCodeOf } from "../src/data.mjs";
 const [inFile = "data/build/extract.json"] = process.argv.slice(2);
 const els = JSON.parse(readFileSync(inFile));
 
@@ -63,9 +63,10 @@ for (const c of cities) {
   // Badged first; places with only a generic name and no address («داروخانه», nothing else) last.
   const generic = p => (p.name === categories.find(k => k.en === p.cat)?.title || p.name === p.cat) && !p.street && !p.suburb ? 1 : 0;
   c.places.sort((a, b) => (b.first - a.first) || (generic(a) - generic(b)) || a.name.localeCompare(b.name, "fa"));
+  c.area = areaCodeOf(c.province);
   const { rings, ...rest } = c;
   writeFileSync(new URL(`${c.en}.json`, outDir), JSON.stringify(rest));
-  index.push({ slug: c.slug, en: c.en, name: c.name, nameEn: c.nameEn, kind: c.kind, province: c.province, population: c.population, counts, total: c.places.length });
+  index.push({ slug: c.slug, en: c.en, name: c.name, nameEn: c.nameEn, kind: c.kind, province: c.province, area: c.area, population: c.population, counts, total: c.places.length });
 }
 index.sort((a, b) => (b.total - a.total));
 writeFileSync(new URL("../data/build/cities.json", import.meta.url), JSON.stringify({ built: new Date().toISOString().slice(0, 10), cities: index }));

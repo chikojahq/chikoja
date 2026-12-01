@@ -41,7 +41,7 @@ for (const c of cities) {
       (long || wc ? `<div class="chips${long ? "" : " alone"}">${chips}</div>` : "") +
       (wc ? `<p class="note hidden" data-wc-note>فقط جاهایی که در OpenStreetMap «مناسب ویلچر» ثبت شده‌اند. جاهای بدون اطلاعات هم پنهان‌اند و شاید مناسب باشند.</p>` : "");
     const body = `<p class="crumbs"><a href="${encodeURI(cityUrl(c))}">${esc(c.name)}</a></p><h1>${cat.title} <small>${esc(c.name)}</small></h1>${phoneBar()}${note}` +
-      (items.length ? `${filters}<p class="count"><span data-count>${fa(items.length)}</span> مکان · ترتیب: اول موارد نشان‌دار، سپس نام</p><ol class="places">${items.map(p => place(p)).join("")}</ol><p class="empty hidden" data-nomatch>چیزی با این فیلتر پیدا نشد.</p>${missing}` :
+      (items.length ? `${filters}<p class="count"><span data-count>${fa(items.length)}</span> مکان · ترتیب: اول موارد نشان‌دار، سپس نام</p><ol class="places">${items.map(p => place(p, { area: c.area })).join("")}</ol><p class="empty hidden" data-nomatch>چیزی با این فیلتر پیدا نشد.</p>${missing}` :
         `<div class="empty"><p>هنوز ${cat.title} برای ${esc(c.name)} در OpenStreetMap ثبت نشده است.</p>${missing}</div>`);
     write(catUrl(c, cat), shell({ title: `${cat.title} ${c.name}`, path: encodeURI(catUrl(c, cat)), built, city: c, body })); files++;
   }

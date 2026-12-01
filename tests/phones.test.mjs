@@ -3,9 +3,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { place } from "../src/html.mjs";
-import { phoneList } from "../src/data.mjs";
+import * as data from "../src/data.mjs";
+import { readFileSync } from "node:fs";
+const { phoneList, areaCodeOf, categories } = data;
 
-const render = phone => place({ id: "n1", name: "x", en: null, badges: [], street: null, suburb: null, phone, hours: null, checked: null, lat: 1, lon: 2, wheelchair: null });
+const render = (phone, area) => place({ id: "n1", name: "x", en: null, badges: [], street: null, suburb: null, phone, hours: null, checked: null, lat: 1, lon: 2, wheelchair: null }, { area });
 const dials = phone => [...render(phone).matchAll(/href="tel:([^"]*)"/g)].map(m => m[1]);
 
 test("one call button per number, each dialable", () => {
@@ -50,4 +52,48 @@ test("a wrong country prefix or a missing mobile zero is corrected in what gets 
   assert.deepEqual(tels("+2155728689"), ["+982155728689"]);
   assert.deepEqual(tels("+5144238608"), ["+985144238608"]);
   for (const ok of ["00982144065532", "02177975900", "+989121234567", "+982144065532"]) assert.deepEqual(tels(ok), [ok]);
+});
+
+test("an 8-digit local number is dialled with its province's area code", () => {
+  const tels = (raw, area) => phoneList(raw, area).map(n => n.tel);
+  assert.deepEqual(tels("88511234", "021"), ["02188511234"]);
+  assert.deepEqual(phoneList("88511234", "021")[0].text, "88511234");
+  assert.deepEqual(tels("88511234"), ["88511234"]);
+  for (const other of ["115", "42046", "02188511234", "+982188511234", "09121234567"]) assert.deepEqual(tels(other, "021"), [other]);
+  assert.match(render("88511234", "021"), /href="tel:02188511234"/);
+});
+
+test("every Iranian province has its own area code, and nowhere else gets one", () => {
+  const { cities } = JSON.parse(readFileSync("data/build/cities.json"));
+  const provinces = [...new Set(cities.map(c => c.province))].filter(p => p?.startsWith("استان "));
+  const iranian = provinces.map(p => areaCodeOf(p)).filter(Boolean);
+  assert.equal(iranian.length, 31);
+  assert.equal(new Set(iranian).size, 31);
+  assert.equal(areaCodeOf("استان خراسان جنوبی"), "056");
+  assert.equal(areaCodeOf("استان سیستان و بلوچستان"), "054");
+  assert.equal(areaCodeOf("استان بصره"), null);
+  assert.equal(areaCodeOf(null), null);
+});
+
+test("+98 followed by only a local number gets the area code too", () => {
+  assert.deepEqual(phoneList("+98 6395 7514", "021").map(n => n.tel), ["02163957514"]);
+  assert.deepEqual(phoneList("+98 6395 7514").map(n => n.tel), ["+9863957514"]);
+});
+
+test("built pages and packs dial local numbers with the area code", () => {
+  const { cities } = JSON.parse(readFileSync("data/build/cities.json"));
+  assert.equal(cities.find(c => c.en === "tehran").area, "021");
+  const bare = /href="tel:(?:\+98)?[2-9]\d{7}"/;
+  let checked = 0, coded = 0;
+  for (const c of cities.filter(c => c.area)) {
+    const pack = readFileSync(`dist/packs/${c.en}.html`, "utf8");
+    assert.doesNotMatch(pack, bare, c.en);
+    for (const cat of categories) {
+      const html = readFileSync(`dist/${c.slug}/${cat.slug}/index.html`, "utf8");
+      assert.doesNotMatch(html, bare, `${c.en}/${cat.en}`);
+      if (c.en === "tehran" && html.includes('href="tel:021')) coded++;
+      checked++;
+    }
+  }
+  assert.ok(checked > 1000 && coded > 0, `${checked} pages, ${coded} coded`);
 });

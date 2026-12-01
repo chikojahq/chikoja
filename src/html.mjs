@@ -42,8 +42,8 @@ export function fixMenu(p) {
   const osmEdit = `https://www.openstreetmap.org/edit?${p.id[0] === "n" ? "node" : p.id[0] === "w" ? "way" : "relation"}=${p.id.slice(1)}`;
   return `<details class="fix"><summary>اشتباه است؟</summary><div class="fix-body"><a class="btn call" href="${osmNote(p.lat, p.lon)}" rel="noopener">گزارش سریع، بدون حساب</a><a class="btn" href="${osmEdit}" rel="noopener">ویرایش در OSM</a><a class="btn ghost" href="/راهنما/ویرایش/">راهنما</a><p class="meta">گزارش سریع یک یادداشت روی نقشه می‌گذارد؛ نام مکان و اشتباه را بنویسید. با گوشی، اپ StreetComplete یا Every Door همین مکان را نشان می‌دهد.</p></div></details>`;
 }
-export function place(p, { compact = false } = {}) {
-  const phones = phoneList(p.phone);
+export function place(p, { compact = false, area } = {}) {
+  const phones = phoneList(p.phone, area);
   const osmEdit = `https://www.openstreetmap.org/edit?${p.id[0] === "n" ? "node" : p.id[0] === "w" ? "way" : "relation"}=${p.id.slice(1)}`;
   return `<li class="place" id="${p.id}" data-t="${esc([p.name, p.en, p.suburb, p.street].filter(Boolean).join(" "))}" data-b="${esc(p.badges.join("|"))}"${phones.length ? " data-phone" : ""}${wheelchairOk(p.wheelchair) ? " data-wc" : ""}><div class="head"><h3>${esc(p.name)}${p.en ? ` <span class="en" dir="ltr">${esc(p.en)}</span>` : ""}</h3>${p.badges.map(b => `<span class="badge">${esc(b)}</span>`).join("")}</div>
 ${p.street || p.suburb ? `<p class="addr">${esc([p.suburb, p.street].filter(Boolean).join("، "))}</p>` : ""}
