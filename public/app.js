@@ -39,21 +39,22 @@ if (themeBtn) themeBtn.addEventListener("click", () => {
   try { localStorage.setItem("theme", root.dataset.theme); } catch {}
 });
 // Category page filters: text over name/address, badge chips, "has phone". All on the device.
-const f = document.getElementById("f");
-if (f) {
+const f = document.getElementById("f"), chips = [...document.querySelectorAll(".chip")];
+if (f || chips.length) {
   const fold = s => s.normalize("NFC").replace(/[كک]/g, "ک").replace(/[يی]/g, "ی").replace(/‌/g, "").toLowerCase();
-  const items = [...document.querySelectorAll(".place")], chips = [...document.querySelectorAll(".chip")];
+  const items = [...document.querySelectorAll(".place")], wcNote = document.querySelector("[data-wc-note]");
   const apply = () => {
-    const v = fold(f.value.trim()), on = chips.filter(c => c.getAttribute("aria-pressed") === "true");
+    const v = f ? fold(f.value.trim()) : "", on = chips.filter(c => c.getAttribute("aria-pressed") === "true");
     let n = 0;
     for (const li of items) {
       const ok = (!v || fold(li.dataset.t).includes(v)) && on.every(c => c.dataset.badge ? li.dataset.b.split("|").includes(c.dataset.badge) : li.hasAttribute(c.hasAttribute("data-wheelchair") ? "data-wc" : "data-phone"));
       li.classList.toggle("hidden", !ok); if (ok) n++;
     }
+    wcNote?.classList.toggle("hidden", !on.some(c => c.hasAttribute("data-wheelchair")));
     document.querySelector("[data-count]").textContent = String(n).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
     document.querySelector("[data-nomatch]").classList.toggle("hidden", n > 0);
   };
-  f.addEventListener("input", apply);
+  f?.addEventListener("input", apply);
   for (const c of chips) { c.setAttribute("aria-pressed", "false"); c.addEventListener("click", () => { c.setAttribute("aria-pressed", c.getAttribute("aria-pressed") === "true" ? "false" : "true"); apply(); }); }
 }
 // Recently viewed cities: remembered on this device only, shown on the home page.

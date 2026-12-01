@@ -50,6 +50,32 @@ test("the category page filters to wheelchair-accessible places", async () => {
   await page.close();
 });
 
+test("short lists with an accessible place get the filter too, and it says what it hides", async () => {
+  const { cities } = JSON.parse(await readFile("data/build/cities.json", "utf8"));
+  let found;
+  for (const c of cities) {
+    const { places } = JSON.parse(await readFile(`data/build/city/${c.en}.json`, "utf8"));
+    for (const cat of categories) {
+      const items = places.filter(p => p.cat === cat.en), yes = items.filter(p => ["yes", "designated"].includes(p.wheelchair)).length;
+      if (!found && yes > 0 && yes < items.length && items.length <= 8) found = { c, cat, all: items.length, yes };
+    }
+  }
+  assert.ok(found, "no short list with accessible places in the data");
+  const page = await browser.newPage();
+  const errors = [];
+  page.on("pageerror", e => errors.push(e.message));
+  await page.goto(dev.base + encodeURI(`/${found.c.slug}/${found.cat.slug}/`));
+  const note = page.locator("[data-wc-note]");
+  assert.equal(await page.locator(".chip[data-wheelchair]").count(), 1);
+  assert.equal(await note.isVisible(), false);
+  await page.click(".chip[data-wheelchair]", { timeout: 5000 });
+  assert.equal(await page.locator(".place:not(.hidden)").count(), found.yes);
+  assert.equal(await note.isVisible(), true);
+  assert.match(await note.textContent(), /بدون اطلاعات/);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
 test("the offline pack carries the wheelchair line", async () => {
   assert.match(await readFile(`dist/packs/${s.c.en}.html`, "utf8"), /ویلچر \(طبق OSM\): مناسب</);
 });

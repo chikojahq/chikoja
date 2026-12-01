@@ -2,7 +2,7 @@
 // About, OSM guide, 404 and the English-alias redirects. Static files in public/ are copied over.
 import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, readdirSync } from "node:fs";
 import { shell, esc, fa, jalali, phoneBar, place, osmNote, osmEditAt } from "../src/html.mjs";
-import { categories, wheelchairOk } from "../src/data.mjs";
+import { categories, wheelchairOk, phoneList } from "../src/data.mjs";
 
 const { built, cities } = JSON.parse(readFileSync("data/build/cities.json"));
 const out = "dist";
@@ -32,8 +32,16 @@ for (const c of cities) {
     const items = data.places.filter(p => p.cat === cat.en);
     const note = cat.en === "shelter" ? `<p class="note">${items.some(p => !p.badges.length) ? "" : "در OSM پناهگاه رسمی برای این شهر ثبت نشده است. "}پارک‌های بزرگ فقط فضای باز هستند؛ به توصیه‌ی مقامات محلی عمل کنید.</p>` : "";
     const missing = `<p class="missing">جایی کم است؟ <a href="${osmNote(c.lat, c.lon)}" rel="noopener">گزارش سریع</a> · <a href="${osmEditAt(c.lat, c.lon)}" rel="noopener">افزودن در OSM</a> · <a href="/راهنما/ویرایش/">راهنما</a></p>`;
+    // Long lists get the search box and all chips; a short list still needs the wheelchair filter.
+    const long = items.length > 8, wc = items.some(p => wheelchairOk(p.wheelchair));
+    const chips = [...(long ? [...new Set(items.flatMap(p => p.badges))].map(b => `<button class="chip" type="button" data-badge="${esc(b)}">${esc(b)}</button>`) : []),
+      long && items.some(p => phoneList(p.phone).length) ? `<button class="chip" type="button" data-phone>با تلفن</button>` : "",
+      wc ? `<button class="chip" type="button" data-wheelchair>♿ مناسب ویلچر</button>` : ""].join("");
+    const filters = (long ? `<label for="f" class="hidden">فیلتر</label><input id="f" class="search" type="search" placeholder="نام، خیابان یا محله…" autocomplete="off">` : "") +
+      (long || wc ? `<div class="chips${long ? "" : " alone"}">${chips}</div>` : "") +
+      (wc ? `<p class="note hidden" data-wc-note>فقط جاهایی که در OpenStreetMap «مناسب ویلچر» ثبت شده‌اند. جاهای بدون اطلاعات هم پنهان‌اند و شاید مناسب باشند.</p>` : "");
     const body = `<p class="crumbs"><a href="${encodeURI(cityUrl(c))}">${esc(c.name)}</a></p><h1>${cat.title} <small>${esc(c.name)}</small></h1>${phoneBar()}${note}` +
-      (items.length ? `${items.length > 8 ? `<label for="f" class="hidden">فیلتر</label><input id="f" class="search" type="search" placeholder="نام، خیابان یا محله…" autocomplete="off"><div class="chips">${[...new Set(items.flatMap(p => p.badges))].map(b => `<button class="chip" type="button" data-badge="${esc(b)}">${esc(b)}</button>`).join("")}${items.some(p => p.phone) ? `<button class="chip" type="button" data-phone>با تلفن</button>` : ""}${items.some(p => wheelchairOk(p.wheelchair)) ? `<button class="chip" type="button" data-wheelchair>♿ مناسب ویلچر</button>` : ""}</div>` : ""}<p class="count"><span data-count>${fa(items.length)}</span> مکان · ترتیب: اول موارد نشان‌دار، سپس نام</p><ol class="places">${items.map(p => place(p)).join("")}</ol><p class="empty hidden" data-nomatch>چیزی با این فیلتر پیدا نشد.</p>${missing}` :
+      (items.length ? `${filters}<p class="count"><span data-count>${fa(items.length)}</span> مکان · ترتیب: اول موارد نشان‌دار، سپس نام</p><ol class="places">${items.map(p => place(p)).join("")}</ol><p class="empty hidden" data-nomatch>چیزی با این فیلتر پیدا نشد.</p>${missing}` :
         `<div class="empty"><p>هنوز ${cat.title} برای ${esc(c.name)} در OpenStreetMap ثبت نشده است.</p>${missing}</div>`);
     write(catUrl(c, cat), shell({ title: `${cat.title} ${c.name}`, path: encodeURI(catUrl(c, cat)), built, city: c, body })); files++;
   }

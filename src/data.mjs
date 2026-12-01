@@ -41,6 +41,26 @@ const WHEELCHAIR = new Map([["yes", "مناسب"], ["designated", "مناسب"],
 export const wheelchairText = v => WHEELCHAIR.has(v) ? `♿ ویلچر (طبق OSM): ${WHEELCHAIR.get(v)}` : null;
 export const wheelchairOk = v => v === "yes" || v === "designated";
 
+// One OSM phone tag can hold several numbers (";", "," or "،"), invisible
+// direction marks, Arabic or Persian digits, or something that is no number at
+// all. Returns what to show and what to dial for each real number.
+export function phoneList(raw) {
+  const out = new Map();
+  const clean = String(raw ?? "").replace(/[‎‏‪-‮⁦-⁩]/g, "").replace(/[۰-۹٠-٩]/g, d => d.charCodeAt(0) & 0xf);
+  // Two full numbers are sometimes joined with a hyphen instead of ";".
+  for (const part of clean.split(/[;,،]|(?<=\d{8})\s*-\s*(?=\+?\d{8})/)) {
+    let text = part.trim();
+    if (!/^\+?[\d\s().-]+$/.test(text)) continue;
+    // Emergency short codes do not take the country code.
+    text = text.replace(/^\+98\s*(1\d\d)$/, "$1");
+    // "44463050-70" is a range of lines; appending its tail gives a number nobody has.
+    text = text.replace(/(\d{5})(\s*-\s*\d{1,4})+$/, "$1");
+    const tel = text.replace(/[^\d+]/g, "");
+    if (tel.length >= 3 && !out.has(tel)) out.set(tel, { text, tel });
+  }
+  return [...out.values()];
+}
+
 // Arabic kaf/yeh → Persian, so «شيراز» and «شیراز» are one name.
 export const fold = s => s.normalize("NFC").replace(/[كک]/g, "ک").replace(/[يی]/g, "ی").trim();
 // Persian slug: fold, drop ZWNJ and punctuation, spaces → "-".

@@ -1,5 +1,5 @@
 // Page shell and shared pieces for the generated site (design A, owner choice 2026-11-01).
-import { wheelchairText, wheelchairOk } from "./data.mjs";
+import { wheelchairText, wheelchairOk, phoneList } from "./data.mjs";
 export const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 export const fa = s => String(s).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
 export const jalali = iso => iso ? new Intl.DateTimeFormat("fa-IR-u-ca-persian", { dateStyle: "medium" }).format(new Date(iso)) : "نامشخص";
@@ -43,12 +43,13 @@ export function fixMenu(p) {
   return `<details class="fix"><summary>اشتباه است؟</summary><div class="fix-body"><a class="btn call" href="${osmNote(p.lat, p.lon)}" rel="noopener">گزارش سریع، بدون حساب</a><a class="btn" href="${osmEdit}" rel="noopener">ویرایش در OSM</a><a class="btn ghost" href="/راهنما/ویرایش/">راهنما</a><p class="meta">گزارش سریع یک یادداشت روی نقشه می‌گذارد؛ نام مکان و اشتباه را بنویسید. با گوشی، اپ StreetComplete یا Every Door همین مکان را نشان می‌دهد.</p></div></details>`;
 }
 export function place(p, { compact = false } = {}) {
+  const phones = phoneList(p.phone);
   const osmEdit = `https://www.openstreetmap.org/edit?${p.id[0] === "n" ? "node" : p.id[0] === "w" ? "way" : "relation"}=${p.id.slice(1)}`;
-  return `<li class="place" id="${p.id}" data-t="${esc([p.name, p.en, p.suburb, p.street].filter(Boolean).join(" "))}" data-b="${esc(p.badges.join("|"))}"${p.phone ? " data-phone" : ""}${wheelchairOk(p.wheelchair) ? " data-wc" : ""}><div class="head"><h3>${esc(p.name)}${p.en ? ` <span class="en" dir="ltr">${esc(p.en)}</span>` : ""}</h3>${p.badges.map(b => `<span class="badge">${esc(b)}</span>`).join("")}</div>
+  return `<li class="place" id="${p.id}" data-t="${esc([p.name, p.en, p.suburb, p.street].filter(Boolean).join(" "))}" data-b="${esc(p.badges.join("|"))}"${phones.length ? " data-phone" : ""}${wheelchairOk(p.wheelchair) ? " data-wc" : ""}><div class="head"><h3>${esc(p.name)}${p.en ? ` <span class="en" dir="ltr">${esc(p.en)}</span>` : ""}</h3>${p.badges.map(b => `<span class="badge">${esc(b)}</span>`).join("")}</div>
 ${p.street || p.suburb ? `<p class="addr">${esc([p.suburb, p.street].filter(Boolean).join("، "))}</p>` : ""}
 ${p.hours ? `<p class="hours">ساعت کار (طبق OSM): <span dir="ltr">${esc(p.hours)}</span></p>` : ""}
 ${wheelchairText(p.wheelchair) ? `<p class="hours">${wheelchairText(p.wheelchair)}</p>` : ""}
-<div class="actions">${p.phone ? `<a class="btn call" href="tel:${esc(p.phone.replace(/\s/g, ""))}">تماس <span dir="ltr">${fa(esc(p.phone))}</span></a>` : ""}${compact ? "" : mapLinks(p)}</div>
+<div class="actions">${phones.map(n => `<a class="btn call" href="tel:${n.tel}">تماس <span dir="ltr">${fa(esc(n.text))}</span></a>`).join("")}${compact ? "" : mapLinks(p)}</div>
 ${compact ? "" : fixMenu(p)}
 <p class="meta">آخرین بررسی در OSM&rlm;: ${jalali(p.checked)}</p></li>`;
 }
