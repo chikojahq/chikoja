@@ -39,3 +39,12 @@ test("a range dials its first number, and two hyphen-joined numbers get a button
   assert.deepEqual(tels("021-33120076"), ["02133120076"]);
   assert.deepEqual(tels("021-6634-5678"), ["02166345678"]);
 });
+
+test("a wrong country prefix or a missing mobile zero is corrected in what gets dialled", () => {
+  const tels = raw => phoneList(raw).map(n => n.tel);
+  assert.deepEqual(tels("+98 076 3333 3392"), ["+987633333392"]);
+  assert.deepEqual(tels("9802633418841"), ["+982633418841"]);
+  assert.deepEqual(tels("0982136470892"), ["+982136470892"]);
+  assert.deepEqual(tels("9033002859"), ["09033002859"]);
+  for (const ok of ["00982144065532", "02177975900", "+989121234567", "+982144065532"]) assert.deepEqual(tels(ok), [ok]);
+});

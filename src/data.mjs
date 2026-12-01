@@ -55,7 +55,8 @@ export function phoneList(raw) {
     text = text.replace(/^\+98\s*(1\d\d)$/, "$1");
     // "44463050-70" is a range of lines; appending its tail gives a number nobody has.
     text = text.replace(/(\d{5})(\s*-\s*\d{1,4})+$/, "$1");
-    const tel = text.replace(/[^\d+]/g, "");
+    // Seen in OSM: "+98 076…", "98026…", "098214…" and mobiles without their leading 0.
+    const tel = text.replace(/[^\d+]/g, "").replace(/^(?:\+980|980?|098)(?=\d{10}$)/, "+98").replace(/^(?=9\d{9}$)/, "0");
     if (tel.length >= 3 && !out.has(tel)) out.set(tel, { text, tel });
   }
   return [...out.values()];

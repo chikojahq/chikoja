@@ -13,3 +13,8 @@
 
 /sw.js
   Cache-Control: no-cache
+
+# A pack is one file with inline CSS and no scripts; the site-wide style-src 'self' left it unstyled.
+/packs/*
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'

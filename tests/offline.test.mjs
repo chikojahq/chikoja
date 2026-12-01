@@ -67,3 +67,10 @@ test("a new service worker drops old caches and serves fresh CSS", async () => {
   assert.match(css, /\.theme\{/, "fresh stylesheet, not the stale one");
   await ctx.close();
 });
+
+test("the pack keeps its styling when opened from the site", async () => {
+  const page = await browser.newPage();
+  await page.goto(`${dev.base}/packs/mashhad`);
+  assert.equal(await page.locator(".ph").evaluate(e => getComputedStyle(e).display), "grid");
+  await page.close();
+});
